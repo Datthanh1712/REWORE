@@ -12,7 +12,7 @@ import { Clock } from 'lucide-react';
  */
 export default function Countdown({ targetDate, onExpire, compact = false, urgent = 300, className = '' }) {
   const [timeLeft, setTimeLeft] = useState(calculateTime(targetDate));
-  const [tick, setTick] = useState(false);
+  const [, setTick] = useState(false);
   const expiredRef = useRef(false);
 
   useEffect(() => {

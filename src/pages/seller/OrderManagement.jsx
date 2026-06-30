@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { getProducts } from '../../utils/storage';
-import StatusBadge from '../../components/ui/StatusBadge';
-import Badge from '../../components/ui/Badge';
 import Countdown from '../../components/ui/Countdown';
 import { ShoppingBag, Clock, CheckCircle, AlertCircle } from 'lucide-react';
 
@@ -27,7 +25,7 @@ export default function OrderManagement() {
     setOrders(synth);
   }, []);
 
-  const formatPrice = (v) => v ? new Intl.NumberFormat('vi-VN').format(v) + ' ₫' : '—';
+  const formatPrice = (v) => v ? new Intl.NumberFormat('vi-VN').format(v) + ' ₫' : '-';
 
   const STATUS_CONFIG = {
     pending: { label: 'Pending', icon: Clock, color: '#C4714A', bg: '#FFF7ED' },
@@ -37,13 +35,19 @@ export default function OrderManagement() {
 
   return (
     <div className="animate-fade-in">
-      <div className="flex items-center gap-2 mb-6">
-        <ShoppingBag size={18} className="text-[#7A5C3E]" />
-        <p className="text-sm text-[#A08060]">{orders.length} orders total</p>
+      <div className="mb-6 rounded-2xl border border-[#E8DFD0] bg-white p-4 shadow-sm">
+        <div className="flex items-center gap-2">
+          <ShoppingBag size={18} className="text-[#7A5C3E]" />
+          <p className="text-sm font-semibold text-[#2C2420]">{orders.length} demo orders</p>
+        </div>
+        <p className="mt-1 text-xs leading-5 text-[#8B7769]">
+          Orders are synthesized from local product state. Pending means a buyer is holding an item; completed means the item is marked sold. No payment or shipping backend exists.
+        </p>
       </div>
 
-      <div className="bg-white rounded-2xl border border-[#E8DFD0] overflow-hidden">
-        <table className="w-full text-sm">
+      <div className="overflow-hidden rounded-2xl border border-[#E8DFD0] bg-white">
+        <div className="overflow-x-auto">
+        <table className="min-w-[720px] w-full text-sm">
           <thead className="bg-[#F7F4F0] border-b border-[#E8DFD0]">
             <tr>
               <th className="text-left px-5 py-3.5 text-xs font-semibold text-[#7A5C3E] uppercase tracking-wider">Order</th>
@@ -96,6 +100,7 @@ export default function OrderManagement() {
             })}
           </tbody>
         </table>
+        </div>
         {orders.length === 0 && (
           <div className="text-center py-16 text-[#A08060]">
             <ShoppingBag size={36} className="mx-auto mb-3 opacity-30" />

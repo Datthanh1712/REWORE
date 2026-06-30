@@ -23,8 +23,8 @@ const FOOTER_LINKS = {
 
 export default function Footer() {
   return (
-    <footer className="bg-[#2C2420] text-[#D4C5B0] mt-20">
-      <div className="max-w-7xl mx-auto px-6 py-14">
+    <footer className="bg-[#2C2420] text-[#D4C5B0]">
+      <div className="max-w-7xl mx-auto px-6 py-10">
         <div className="grid grid-cols-1 md:grid-cols-5 gap-10">
           {/* Brand */}
           <div className="md:col-span-2">
@@ -66,8 +66,8 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-12 pt-8 border-t border-[#4A3728] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#7A5C3E]">
-          <p>© 2026 REWORE. All rights reserved.</p>
+        <div className="mt-10 pt-6 border-t border-[#4A3728] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#7A5C3E]">
+          <p>Copyright 2026 REWORE. All rights reserved.</p>
           <p className="italic font-serif text-[#A08060] text-sm">Shop secondhand fashion fairly.</p>
         </div>
       </div>

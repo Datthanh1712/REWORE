@@ -67,7 +67,7 @@ export default function InventoryBoard() {
 
                       {/* Selling mode */}
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] text-[#A08060] capitalize">{p.sellingMode?.replace('_', ' ') || '—'}</span>
+                        <span className="text-[10px] text-[#A08060] capitalize">{p.sellingMode?.replace('_', ' ') || '-'}</span>
                         <span className="text-xs font-bold font-mono text-[#4A3728]">{formatPrice(p.price)}</span>
                       </div>
 

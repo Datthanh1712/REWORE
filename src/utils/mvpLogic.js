@@ -2,7 +2,6 @@ import {
   getProductById, updateProduct,
   getUserById, updateUser,
   getAuctionById, updateAuction, addAuction,
-  getProducts, saveProducts,
 } from './storage';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -12,11 +11,10 @@ export const ANTI_SNIPE_THRESHOLD_S = 30; // last 30 seconds triggers anti-snipe
 
 // ─── Credit Score System ──────────────────────────────────────────────────────
 export const CREDIT_LEVELS = [
-  { min: 150, level: 'Excellent', color: '#C9A84C', bg: '#FBF5E6', canHold: true, canBid: true, canVip: true },
-  { min: 100, level: 'Good',      color: '#4A7C59', bg: '#EDF7F1', canHold: true, canBid: true, canVip: false },
-  { min: 70,  level: 'Restricted',color: '#C4714A', bg: '#FFF7ED', canHold: true, canBid: true, canVip: false },
-  { min: 1,   level: 'Blocked',   color: '#DC2626', bg: '#FEF2F2', canHold: false, canBid: false, canVip: false },
-  { min: 0,   level: 'Blocked',   color: '#DC2626', bg: '#FEF2F2', canHold: false, canBid: false, canVip: false },
+  { min: 90, level: 'Excellent', color: '#C9A84C', bg: '#FBF5E6', canHold: true, canBid: true, canVip: true },
+  { min: 70, level: 'Good',      color: '#4A7C59', bg: '#EDF7F1', canHold: true, canBid: true, canVip: false },
+  { min: 40, level: 'Restricted',color: '#C4714A', bg: '#FFF7ED', canHold: false, canBid: false, canVip: false },
+  { min: 0,  level: 'Blocked',   color: '#DC2626', bg: '#FEF2F2', canHold: false, canBid: false, canVip: false },
 ];
 
 export const CREDIT_EVENTS = {
@@ -37,7 +35,7 @@ export function updateCreditScore(userId, points, reason) {
   const user = getUserById(userId);
   if (!user) return { success: false, message: 'User not found.' };
 
-  const newScore = Math.max(0, Math.min(200, (user.creditScore || 100) + points));
+  const newScore = Math.max(0, Math.min(100, (user.creditScore ?? 100) + points));
   const newEntry = {
     date: new Date().toISOString().split('T')[0],
     ts: new Date().toISOString(),
@@ -302,7 +300,7 @@ export function markProductHidden(productId) {
   return updateProduct(productId, { status: 'hidden' });
 }
 
-export function reportBuyer(buyerId, sellerId) {
+export function reportBuyer(buyerId) {
   const result = updateCreditScore(buyerId, CREDIT_EVENTS.SELLER_REPORT.points, CREDIT_EVENTS.SELLER_REPORT.reason);
   return result;
 }

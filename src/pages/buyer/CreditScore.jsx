@@ -1,18 +1,17 @@
 import React from 'react';
+import { AlertCircle, Info, ShieldCheck, Star, TrendingDown, TrendingUp } from 'lucide-react';
 import CreditScoreBadge from '../../components/ui/CreditScoreBadge';
 import Card, { CardHeader, CardTitle } from '../../components/ui/Card';
-import Badge from '../../components/ui/Badge';
-import { getCreditLevel, CREDIT_LEVELS } from '../../utils/mvpLogic';
+import { CREDIT_LEVELS, getCreditLevel, MIN_SCORE_TO_HOLD } from '../../utils/mvpLogic';
 import { getUserById } from '../../utils/storage';
-import { TrendingUp, TrendingDown, Star, ShieldCheck, AlertCircle, Info } from 'lucide-react';
 
 const DEMO_USER_ID = 'user_001';
 
 const TIPS = [
-  { icon: ShieldCheck, title: 'Complete purchases on time', points: '+20', desc: 'Confirm orders before your hold expires.' },
-  { icon: Star, title: 'Leave genuine reviews', points: '+5', desc: 'Help the community make informed decisions.' },
-  { icon: AlertCircle, title: 'Avoid cancelling holds', points: '−15 to −25', desc: 'Releasing holds repeatedly hurts your score.' },
-  { icon: TrendingUp, title: 'Win and pay auctions immediately', points: '+20', desc: 'Fast payment after winning improves trust.' },
+  { icon: ShieldCheck, title: 'Complete purchases on time', points: '+2', desc: 'Confirm orders before the hold timer expires.' },
+  { icon: Star, title: 'Leave useful reviews', points: '+1', desc: 'Help the community understand item quality and seller care.' },
+  { icon: AlertCircle, title: 'Avoid expired holds', points: '-5', desc: 'Cancel only when needed and do not leave sellers waiting.' },
+  { icon: TrendingUp, title: 'Pay quickly after auctions', points: '+2', desc: 'Fast follow-through keeps rare-item auctions fair.' },
 ];
 
 export default function CreditScore() {
@@ -20,129 +19,128 @@ export default function CreditScore() {
   if (!user) return null;
 
   const { creditScore, name, creditHistory = [], stats } = user;
-  const level = getCreditLevel(creditScore);
-  const pct = Math.round((creditScore / 1000) * 100);
+  const score = Math.max(0, Math.min(100, creditScore ?? 100));
+  const level = getCreditLevel(score);
 
   return (
-    <div className="max-w-4xl mx-auto px-6 py-10 animate-fade-in">
-      <h1 className="font-serif text-4xl font-bold text-[#2C2420] mb-2">Credit Score</h1>
-      <p className="text-[#A08060] mb-8">Your trust score on REWORE. Earn points for good behaviour.</p>
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
+      <div className="mb-6">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#6B8CA0]">Buyer trust</p>
+        <h1 className="mt-1 font-serif text-3xl font-bold leading-tight text-[#2C2420] sm:text-4xl">Credit Score</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#7A685D]">
+          Demo trust score for holding items, joining queues, and bidding. The MVP uses a simple 0-100 scale.
+        </p>
+      </div>
 
-      {/* Score card */}
-      <div
-        className="rounded-3xl p-8 mb-8 border relative overflow-hidden"
-        style={{ backgroundColor: level.bg, borderColor: level.color + '40' }}
+      <section
+        className="relative mb-6 overflow-hidden rounded-[28px] border p-5 shadow-sm sm:p-7"
+        style={{ backgroundColor: level.bg, borderColor: `${level.color}40` }}
       >
-        {/* Background pattern */}
-        <div className="absolute inset-0 opacity-5" style={{
-          backgroundImage: 'radial-gradient(circle at 80% 50%, currentColor 0%, transparent 50%)',
-          color: level.color,
-        }} />
-        <div className="relative flex flex-col sm:flex-row items-start sm:items-center gap-8">
-          <CreditScoreBadge score={creditScore} size="lg" showLabel />
-          <div className="flex-1">
-            <p className="text-lg font-semibold" style={{ color: level.color }}>{name}</p>
-            <p className="text-sm opacity-70 mt-0.5" style={{ color: level.color }}>Member since 2025</p>
-            {/* Progress bar */}
-            <div className="mt-4">
-              <div className="flex justify-between text-xs mb-1" style={{ color: level.color }}>
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
+          <CreditScoreBadge score={score} size="lg" showLabel />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-serif text-2xl font-bold text-[#2C2420]">{name}</h2>
+              <span
+                className="rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider"
+                style={{ backgroundColor: `${level.color}20`, color: level.color }}
+              >
+                {level.level}
+              </span>
+            </div>
+            <p className="mt-1 text-sm text-[#7A685D]">
+              Minimum score for holds, queues, and auctions: <strong>{MIN_SCORE_TO_HOLD}</strong>.
+            </p>
+            <div className="mt-5">
+              <div className="mb-2 flex justify-between text-xs font-semibold text-[#7A685D]">
                 <span>0</span>
-                <span>1000</span>
+                <span>100</span>
               </div>
-              <div className="h-2 bg-white/40 rounded-full overflow-hidden">
+              <div className="h-3 overflow-hidden rounded-full bg-white/70">
                 <div
                   className="h-full rounded-full transition-all duration-700"
-                  style={{ width: `${pct}%`, backgroundColor: level.color }}
+                  style={{ width: `${score}%`, backgroundColor: level.color }}
                 />
               </div>
-              <div className="mt-2 text-xs" style={{ color: level.color }}>
-                {creditScore >= 850 ? '🏆 Top tier buyer' : `${850 - creditScore} points to Elite`}
-              </div>
+              <p className="mt-2 text-xs font-medium" style={{ color: level.color }}>
+                {score >= 90 ? 'Top-tier demo buyer' : `${Math.max(0, 90 - score)} points to Excellent`}
+              </p>
             </div>
           </div>
-          {/* Level breakdown */}
-          <div className="hidden lg:flex flex-col gap-1.5">
-            {CREDIT_LEVELS.slice(0, -1).map((l) => (
-              <div key={l.level} className="flex items-center gap-2 text-xs">
-                <span
-                  className="w-2 h-2 rounded-full flex-shrink-0"
-                  style={{ backgroundColor: creditScore >= l.min ? l.color : '#E8DFD0' }}
-                />
-                <span style={{ color: creditScore >= l.min ? l.color : '#A08060' }}>{l.level} ({l.min}+)</span>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:w-80 lg:grid-cols-1">
+            {CREDIT_LEVELS.map((item) => (
+              <div key={item.level} className="flex items-center gap-2 rounded-2xl bg-white/55 px-3 py-2 text-xs">
+                <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: score >= item.min ? item.color : '#D4C5B0' }} />
+                <span className="font-semibold text-[#4A3728]">{item.level}</span>
+                <span className="ml-auto text-[#8B7769]">{item.min}+</span>
               </div>
             ))}
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Stats */}
       {stats && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
-            { label: 'Total Purchases', value: stats.totalPurchases },
-            { label: 'Successful Holds', value: stats.successfulHolds },
-            { label: 'Late Payments', value: stats.latePayments },
+            { label: 'Purchases', value: stats.totalPurchases },
+            { label: 'Successful holds', value: stats.successfulHolds },
+            { label: 'Late payments', value: stats.latePayments },
             { label: 'Disputes', value: stats.disputesOpened },
           ].map(({ label, value }) => (
             <Card key={label} className="text-center">
-              <p className="text-2xl font-bold font-mono text-[#4A3728]">{value}</p>
-              <p className="text-xs text-[#A08060] mt-1">{label}</p>
+              <p className="font-mono text-2xl font-bold text-[#4A3728]">{value}</p>
+              <p className="mt-1 text-xs text-[#8B7769]">{label}</p>
             </Card>
           ))}
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* History */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Score History</CardTitle>
-            <span className="text-xs text-[#A08060]">{creditHistory.length} events</span>
+            <span className="text-xs text-[#8B7769]">{creditHistory.length} events</span>
           </CardHeader>
-          <div className="space-y-3 max-h-72 overflow-y-auto">
-            {[...creditHistory].reverse().map((entry, i) => (
-              <div key={i} className="flex items-start justify-between gap-3">
+          <div className="max-h-80 space-y-3 overflow-y-auto">
+            {[...creditHistory].reverse().map((entry, index) => (
+              <div key={`${entry.ts}-${index}`} className="flex items-start justify-between gap-3 rounded-2xl bg-[#FCFAF7] px-3 py-2.5">
                 <div className="flex items-start gap-2">
                   {entry.points > 0
-                    ? <TrendingUp size={14} className="text-green-600 mt-0.5 flex-shrink-0" />
-                    : <TrendingDown size={14} className="text-red-500 mt-0.5 flex-shrink-0" />
-                  }
+                    ? <TrendingUp size={15} className="mt-0.5 flex-none text-green-600" />
+                    : <TrendingDown size={15} className="mt-0.5 flex-none text-red-500" />}
                   <div>
                     <p className="text-sm text-[#2C2420]">{entry.reason}</p>
-                    <p className="text-[11px] text-[#A08060]">{entry.date}</p>
+                    <p className="text-[11px] text-[#8B7769]">{entry.date}</p>
                   </div>
                 </div>
-                <span className={['text-sm font-bold font-mono flex-shrink-0', entry.points > 0 ? 'text-green-600' : 'text-red-500'].join(' ')}>
+                <span className={['flex-none font-mono text-sm font-bold', entry.points > 0 ? 'text-green-600' : 'text-red-500'].join(' ')}>
                   {entry.points > 0 ? '+' : ''}{entry.points}
                 </span>
               </div>
             ))}
-            {creditHistory.length === 0 && (
-              <p className="text-sm text-[#A08060] text-center py-4">No history yet.</p>
-            )}
+            {creditHistory.length === 0 && <p className="py-8 text-center text-sm text-[#8B7769]">No score events yet.</p>}
           </div>
         </Card>
 
-        {/* How to improve */}
         <Card>
           <CardHeader>
             <CardTitle>How to Improve</CardTitle>
-            <Info size={15} className="text-[#A08060]" />
+            <Info size={16} className="text-[#8B7769]" />
           </CardHeader>
           <div className="space-y-4">
             {TIPS.map(({ icon: Icon, title, points, desc }) => (
               <div key={title} className="flex gap-3">
-                <div className="w-8 h-8 bg-[#F2EDE4] rounded-lg flex items-center justify-center flex-shrink-0">
-                  <Icon size={15} className="text-[#7A5C3E]" />
+                <div className="flex h-9 w-9 flex-none items-center justify-center rounded-xl bg-[#F2EDE4] text-[#7A5C3E]">
+                  <Icon size={16} />
                 </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <p className="text-sm font-medium text-[#2C2420]">{title}</p>
-                    <span className={['text-xs font-bold font-mono', points.startsWith('+') ? 'text-green-600' : 'text-red-500'].join(' ')}>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-sm font-semibold text-[#2C2420]">{title}</p>
+                    <span className={['font-mono text-xs font-bold', points.startsWith('+') ? 'text-green-600' : 'text-red-500'].join(' ')}>
                       {points}
                     </span>
                   </div>
-                  <p className="text-xs text-[#A08060] mt-0.5">{desc}</p>
+                  <p className="mt-0.5 text-xs leading-5 text-[#8B7769]">{desc}</p>
                 </div>
               </div>
             ))}

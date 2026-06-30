@@ -5,10 +5,10 @@ export default function Card({ children, className = '', hover = false, padding 
     <div
       onClick={onClick}
       className={[
-        'bg-white rounded-2xl border border-[#E8DFD0]',
+        'bg-white rounded-2xl border border-[#E3DACE]',
         padding ? 'p-5' : '',
         hover ? 'card-hover cursor-pointer' : '',
-        'shadow-sm',
+        'shadow-[0_8px_26px_rgba(55,43,35,0.055)]',
         className,
       ].join(' ')}
     >

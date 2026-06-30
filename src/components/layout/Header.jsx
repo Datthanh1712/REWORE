@@ -1,151 +1,15 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Search, Bell, Bookmark, User, Store, Menu, X } from 'lucide-react';
-import { getCreditLevel } from '../../utils/mvpLogic';
-import { getUserById } from '../../utils/storage';
+import { Menu, Search, Store, UserRound, X } from 'lucide-react';
 import Button from '../ui/Button';
+import { getUserById, setDemoRole } from '../../utils/storage';
 
-const DEMO_BUYER_ID = 'user_001';
-
-const NAV_LINKS = [
-  { to: '/home',     label: 'Home' },
-  { to: '/drops',    label: 'Drops' },
-  { to: '/auctions', label: 'Auctions' },
-  { to: '/shops',    label: 'Shops' },
-];
-
-function CreditChip() {
-  const user = getUserById(DEMO_BUYER_ID);
-  const score = user?.creditScore ?? 100;
-  const level = getCreditLevel(score);
-  return (
-    <Link
-      to="/credit-score"
-      className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-opacity hover:opacity-80"
-      style={{ backgroundColor: level.bg, color: level.color }}
-      title="View your credit score"
-    >
-      <span className="w-1.5 h-1.5 rounded-full bg-current opacity-60" />
-      Score {score} · {level.level}
-    </Link>
-  );
-}
+const LINKS = [['/home', 'Discover'], ['/drops', 'Drops'], ['/auctions', 'Auctions'], ['/shops', 'Shops']];
 
 export default function Header() {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const navigate = useNavigate();
-
-  const handleSearch = (e) => {
-    if (e.key === 'Enter' && searchQuery.trim()) {
-      navigate(`/home?q=${encodeURIComponent(searchQuery.trim())}`);
-    }
-  };
-
-  return (
-    <header className="sticky top-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E8DFD0] shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center gap-4 h-16">
-          {/* Logo */}
-          <Link to="/home" className="flex-shrink-0 rewore-logo text-xl tracking-widest select-none">
-            REWORE
-          </Link>
-
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-1 ml-4">
-            {NAV_LINKS.map(({ to, label }) => (
-              <NavLink
-                key={to}
-                to={to}
-                className={({ isActive }) => [
-                  'px-3 py-1.5 text-sm font-medium rounded-lg transition-colors',
-                  isActive
-                    ? 'text-[#4A3728] bg-[#F2EDE4]'
-                    : 'text-[#7A5C3E] hover:text-[#4A3728] hover:bg-[#F7F4F0]',
-                ].join(' ')}
-              >
-                {label}
-              </NavLink>
-            ))}
-          </nav>
-
-          {/* Search */}
-          <div className="hidden sm:flex flex-1 max-w-md mx-4 relative">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#A08060]" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={handleSearch}
-              placeholder="Search vintage pieces, shops, styles..."
-              className="input-base pl-9 pr-4 text-sm h-9"
-            />
-          </div>
-
-          {/* Right */}
-          <div className="ml-auto flex items-center gap-2">
-            {/* Live credit score chip */}
-            <CreditChip />
-
-            <button className="p-2 rounded-xl text-[#A08060] hover:bg-[#F2EDE4] hover:text-[#4A3728] transition-colors relative">
-              <Bell size={18} />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full" />
-            </button>
-            <button className="p-2 rounded-xl text-[#A08060] hover:bg-[#F2EDE4] hover:text-[#4A3728] transition-colors">
-              <Bookmark size={18} />
-            </button>
-            <Link to="/credit-score" className="p-2 rounded-xl text-[#A08060] hover:bg-[#F2EDE4] hover:text-[#4A3728] transition-colors">
-              <User size={18} />
-            </Link>
-
-            <Button
-              variant="primary"
-              size="sm"
-              icon={<Store size={14} />}
-              className="!hidden sm:!inline-flex ml-1"
-              onClick={() => navigate('/seller')}
-            >
-              Open a Shop
-            </Button>
-
-            <button
-              className="sm:hidden p-2 rounded-xl text-[#4A3728] hover:bg-[#F2EDE4]"
-              onClick={() => setMobileOpen((v) => !v)}
-            >
-              {mobileOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile menu */}
-        {mobileOpen && (
-          <div className="sm:hidden border-t border-[#E8DFD0] py-3 space-y-1 animate-fade-in">
-            <div className="relative mb-3">
-              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#A08060]" />
-              <input type="text" placeholder="Search..." className="input-base pl-9 text-sm h-9" />
-            </div>
-            {NAV_LINKS.map(({ to, label }) => (
-              <NavLink
-                key={to}
-                to={to}
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) => [
-                  'block px-4 py-2.5 text-sm font-medium rounded-lg transition-colors',
-                  isActive ? 'bg-[#F2EDE4] text-[#4A3728]' : 'text-[#7A5C3E] hover:bg-[#F7F4F0]',
-                ].join(' ')}
-              >
-                {label}
-              </NavLink>
-            ))}
-            <div className="pt-2 flex items-center justify-between px-4">
-              <CreditChip />
-              <Button variant="primary" size="sm" icon={<Store size={13} />} onClick={() => navigate('/seller')}>
-                Open a Shop
-              </Button>
-            </div>
-          </div>
-        )}
-      </div>
-    </header>
-  );
+  const [open, setOpen] = useState(false); const [query, setQuery] = useState(''); const navigate = useNavigate();
+  const user = getUserById('user_001'); const score = Math.max(0, Math.min(100, Number(user?.creditScore) || 100));
+  const search = (event) => { if (event.key === 'Enter' && query.trim()) { navigate(`/home?q=${encodeURIComponent(query.trim())}`); setOpen(false); } };
+  const seller = () => { setDemoRole('seller'); navigate('/seller'); };
+  return <header className="sticky top-0 z-40 border-b border-[#E4D8C9] bg-[#F8F3EA]/95 backdrop-blur-xl"><div className="mx-auto flex h-[68px] max-w-7xl items-center gap-5 px-4 sm:px-6 lg:px-8"><Link to="/home" className="rewore-logo flex-none text-lg tracking-[0.14em]">REWORE</Link><nav className="hidden items-center gap-1 lg:flex">{LINKS.map(([to, label]) => <NavLink key={to} to={to} className={({ isActive }) => ['rounded-full px-3.5 py-2 text-sm font-bold transition', isActive ? 'bg-[#EDE2D6] text-[#4A2F22]' : 'text-[#6B594D] hover:bg-white/70 hover:text-[#241B16]'].join(' ')}>{label}</NavLink>)}</nav><div className="relative ml-auto hidden w-full max-w-[360px] md:block"><Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#806F64]" /><input value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={search} placeholder="Search pieces and shops" className="h-11 w-full rounded-full border border-[#DCCFC0] bg-white pl-11 pr-4 text-sm outline-none focus:border-[#795E49] focus:ring-4 focus:ring-[#795E49]/10" /></div><div className="flex items-center gap-2"><Link to="/credit-score" className="hidden rounded-full border border-[#DCCFC0] bg-white px-3 py-2 text-xs font-extrabold text-[#4A2F22] sm:block">Score {score}</Link><Link to="/credit-score" className="rounded-full p-2.5 text-[#5E493D] hover:bg-white"><UserRound size={19} /></Link><Button size="sm" className="hidden xl:inline-flex" icon={<Store size={15} />} onClick={seller}>Open shop</Button><button onClick={() => setOpen(!open)} className="rounded-full p-2.5 text-[#4A2F22] lg:hidden">{open ? <X size={20} /> : <Menu size={20} />}</button></div></div>{open && <div className="border-t border-[#E4D8C9] px-4 py-4 lg:hidden"><div className="relative mb-3 md:hidden"><Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#806F64]" /><input value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={search} placeholder="Search" className="h-11 w-full rounded-full border border-[#DCCFC0] bg-white pl-11 pr-4" /></div><nav className="grid grid-cols-2 gap-2">{LINKS.map(([to, label]) => <NavLink key={to} to={to} onClick={() => setOpen(false)} className="rounded-2xl bg-white px-4 py-3 text-sm font-bold text-[#4A2F22]">{label}</NavLink>)}</nav><Button className="mt-3 w-full" onClick={seller}>Open seller workspace</Button></div>}</header>;
 }

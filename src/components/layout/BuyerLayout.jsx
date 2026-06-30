@@ -1,7 +1,6 @@
 import React from 'react';
 import { Outlet } from 'react-router-dom';
 import Header from './Header';
-import Footer from './Footer';
 import BuyerBottomNav from './BuyerBottomNav';
 
 export default function BuyerLayout() {
@@ -11,7 +10,6 @@ export default function BuyerLayout() {
       <main className="flex-1">
         <Outlet />
       </main>
-      <Footer />
       <BuyerBottomNav />
     </div>
   );

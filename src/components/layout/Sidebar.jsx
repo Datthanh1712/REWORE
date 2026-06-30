@@ -13,19 +13,22 @@ const MENU_ITEMS = [
   { to: '/seller/orders',    icon: ShoppingBag,     label: 'Orders' },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ isOpen = false, onClose }) {
   const navigate = useNavigate();
 
   return (
     <aside
-      className="fixed left-0 top-0 h-screen z-30 flex flex-col"
-      style={{ width: '240px', background: '#1A1410', borderRight: '1px solid #2C2420' }}
+      className={[
+        'fixed left-0 top-0 z-40 flex h-screen w-[260px] flex-col transition-transform duration-200 lg:static lg:z-auto lg:translate-x-0',
+        isOpen ? 'translate-x-0' : '-translate-x-full',
+      ].join(' ')}
+      style={{ background: '#1A1410', borderRight: '1px solid #2C2420' }}
     >
       {/* Logo */}
       <div className="flex flex-col items-start px-6 pt-7 pb-6 border-b border-[#2C2420]">
         <span
           className="rewore-logo text-xl tracking-widest cursor-pointer text-[#FAF7F2]"
-          onClick={() => navigate('/seller')}
+          onClick={() => { navigate('/seller'); onClose?.(); }}
         >
           REWORE
         </span>
@@ -41,6 +44,7 @@ export default function Sidebar() {
             key={to}
             to={to}
             end={exact}
+            onClick={onClose}
             className={({ isActive }) => [
               'flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-xl transition-all duration-150',
               isActive
@@ -67,7 +71,7 @@ export default function Sidebar() {
           </div>
           <div className="min-w-0">
             <p className="text-xs font-semibold text-[#FAF7F2] truncate">ThreadsVault</p>
-            <p className="text-[10px] text-[#7A5C3E]">342 sales · ⭐ 4.98</p>
+            <p className="text-[10px] text-[#7A5C3E]">342 sales / 4.98</p>
           </div>
         </div>
       </div>

@@ -1,14 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getProducts, getAuctions } from '../../utils/storage';
-import { createAuction, endAuction, formatPrice } from '../../utils/mvpLogic';
+import { createAuction, formatPrice } from '../../utils/mvpLogic';
 import StatusBadge from '../../components/ui/StatusBadge';
 import Countdown from '../../components/ui/Countdown';
-import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
-import Card from '../../components/ui/Card';
-import { Gavel, Plus, Eye, TrendingUp, Clock, Trophy, ChevronRight } from 'lucide-react';
+import { Gavel, Plus, Eye, TrendingUp, Trophy } from 'lucide-react';
 
 const SHOP = 'ThreadsVault';
 
@@ -47,10 +45,14 @@ export default function AuctionManagement() {
       });
       setCreating(false);
       if (result.success) {
-        setModal(false);
-        setForm(AUCTION_FORM_INIT);
         refresh();
-        navigate(`/auction/${result.auction.id}`);
+        setFeedback('Auction created. Opening the auction room...');
+        window.setTimeout(() => {
+          setModal(false);
+          setForm(AUCTION_FORM_INIT);
+          setFeedback(null);
+          navigate(`/auction/${result.auction.id}`);
+        }, 650);
       } else {
         setFeedback(result.message);
       }
@@ -109,9 +111,9 @@ export default function AuctionManagement() {
         <Button variant="primary" icon={<Plus size={15} />} onClick={() => setModal(true)}>Create Auction</Button>
       </div>
 
-      <Section title="🔴 Live Auctions" items={live} empty="No live auctions. Create one to get started." />
-      <Section title="🕐 Upcoming" items={upcoming} empty="No upcoming auctions." />
-      <Section title="✅ Ended" items={ended} empty="No ended auctions yet." />
+      <Section title="Live Auctions" items={live} empty="No live auctions. Create one to get started." />
+      <Section title="Upcoming" items={upcoming} empty="No upcoming auctions." />
+      <Section title="Ended" items={ended} empty="No ended auctions yet." />
 
       {/* Create Auction Modal */}
       <Modal isOpen={modal} onClose={() => { setModal(false); setFeedback(null); }} title="Create Auction" size="lg">
@@ -138,8 +140,8 @@ export default function AuctionManagement() {
 
           <div className="grid grid-cols-2 gap-4">
             {[
-              { label: 'Starting Price (₫)', key: 'startingPrice', placeholder: '500000' },
-              { label: 'Bid Step (₫)',        key: 'bidStep',       placeholder: '50000' },
+              { label: 'Starting Price (VND)', key: 'startingPrice', placeholder: '500000' },
+              { label: 'Bid Step (VND)',        key: 'bidStep',       placeholder: '50000' },
               { label: 'Duration (minutes)',   key: 'durationMinutes', placeholder: '60' },
               { label: 'Min Credit Score',     key: 'minCreditScore',  placeholder: '70' },
             ].map(({ label, key, placeholder }) => (
@@ -156,10 +158,14 @@ export default function AuctionManagement() {
             <input type="checkbox" checked={form.antiSnipe}
               onChange={(e) => setForm((f) => ({ ...f, antiSnipe: e.target.checked }))}
               className="w-4 h-4 rounded accent-[#4A3728]" />
-            <span className="text-sm text-[#4A3728]">Enable anti-sniping — extends +1 min if bid in last 30s</span>
+            <span className="text-sm text-[#4A3728]">Enable anti-sniping - extends +1 min if bid in last 30s</span>
           </label>
 
-          {feedback && <p className="text-sm text-red-600 bg-red-50 px-3 py-2 rounded-lg">{feedback}</p>}
+          {feedback && (
+            <p className={['rounded-lg px-3 py-2 text-sm', feedback.includes('created') ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'].join(' ')}>
+              {feedback}
+            </p>
+          )}
 
           <div className="flex gap-3 pt-1">
             <Button variant="primary" className="flex-1" icon={<Gavel size={15} />} loading={creating} onClick={handleCreate}>

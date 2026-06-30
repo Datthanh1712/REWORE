@@ -4,11 +4,11 @@
 
 :root {
   /* REWORE Color Palette */
-  --cream: #FAF7F2;
-  --cream-dark: #F2EDE4;
-  --beige: #E8DFD0;
+  --cream: #FBF9F6;
+  --cream-dark: #F5F1EB;
+  --beige: #E5DDD2;
   --sand: #D4C5B0;
-  --brown-light: #A08060;
+  --brown-light: #806955;
   --brown: #7A5C3E;
   --brown-dark: #4A3728;
   --charcoal: #2C2420;
@@ -38,15 +38,24 @@
   padding: 0;
 }
 
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
 html {
   scroll-behavior: smooth;
 }
 
 body {
+  margin: 0;
+  overflow-x: hidden;
   font-family: var(--font-sans);
   background-color: var(--cream);
   color: var(--charcoal);
-  line-height: 1.6;
+  font-size: 15px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -211,20 +220,21 @@ body.story-viewer-open .buyer-bottom-nav {
 /* Input base */
 .input-base {
   width: 100%;
+  min-height: 44px;
   padding: 10px 14px;
-  border: 1.5px solid var(--beige);
-  border-radius: 8px;
+  border: 1px solid #D8CEC1;
+  border-radius: 10px;
   background: white;
   font-family: var(--font-sans);
   font-size: 14px;
-  color: var(--charcoal);
+  color: #332923;
   transition: border-color 0.18s, box-shadow 0.18s;
   outline: none;
 }
 .input-base:focus {
-  border-color: var(--brown-light);
-  box-shadow: 0 0 0 3px rgba(160, 128, 96, 0.12);
+  border-color: #806955;
+  box-shadow: 0 0 0 3px rgba(128, 105, 85, 0.12);
 }
 .input-base::placeholder {
-  color: var(--sand);
+  color: #AFA195;
 }

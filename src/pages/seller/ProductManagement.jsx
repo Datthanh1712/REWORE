@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { getProducts, updateProduct } from '../../utils/storage';
+import { getProducts } from '../../utils/storage';
 import { markProductSold, markProductAvailable, markProductHidden, createAuction, formatPrice } from '../../utils/mvpLogic';
 import StatusBadge from '../../components/ui/StatusBadge';
 import Button from '../../components/ui/Button';
@@ -18,6 +18,7 @@ export default function ProductManagement() {
   const [search, setSearch]     = useState('');
   const [auctionModal, setAuctionModal] = useState(null); // product to auction
   const [auctionForm, setAuctionForm]   = useState({ startingPrice: '', bidStep: '50000', durationMinutes: '60', minCreditScore: '70', antiSnipe: true });
+  const [notice, setNotice] = useState(null);
   const navigate = useNavigate();
 
   const refresh = () => setProducts(getProducts().filter((p) => p.shopName === SHOP_NAME));
@@ -29,9 +30,14 @@ export default function ProductManagement() {
     return matchFilter && matchSearch;
   });
 
-  const handleMarkSold  = (id) => { markProductSold(id);      refresh(); };
-  const handleAvailable = (id) => { markProductAvailable(id); refresh(); };
-  const handleHide      = (id) => { markProductHidden(id);    refresh(); };
+  const showNotice = (text, type = 'success') => {
+    setNotice({ text, type });
+    window.setTimeout(() => setNotice(null), 2400);
+  };
+
+  const handleMarkSold  = (id) => { markProductSold(id);      refresh(); showNotice('Product marked as sold in demo state.'); };
+  const handleAvailable = (id) => { markProductAvailable(id); refresh(); showNotice('Product is available again.'); };
+  const handleHide      = (id) => { markProductHidden(id);    refresh(); showNotice('Product hidden from buyer feed.'); };
 
   const handleStartAuction = () => {
     if (!auctionModal) return;
@@ -45,7 +51,10 @@ export default function ProductManagement() {
     if (result.success) {
       setAuctionModal(null);
       refresh();
+      showNotice('Auction created. Opening the auction room...');
       navigate(`/auction/${result.auction.id}`);
+    } else {
+      showNotice(result.message, 'error');
     }
   };
 
@@ -55,7 +64,7 @@ export default function ProductManagement() {
       <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
         <div className="relative flex-1 max-w-sm">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#A08060]" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search products…" className="input-base pl-9 text-sm h-9" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search products..." className="input-base pl-9 text-sm h-9" />
         </div>
         {/* Status filter pills */}
         <div className="flex gap-1 flex-wrap">
@@ -71,9 +80,16 @@ export default function ProductManagement() {
         </Link>
       </div>
 
+      {notice && (
+        <div className={['rounded-2xl border px-4 py-3 text-sm', notice.type === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-green-200 bg-green-50 text-green-700'].join(' ')}>
+          {notice.text}
+        </div>
+      )}
+
       {/* Table */}
-      <div className="bg-white rounded-2xl border border-[#E8DFD0] overflow-hidden shadow-sm">
-        <table className="w-full text-sm">
+      <div className="overflow-hidden rounded-2xl border border-[#E8DFD0] bg-white shadow-sm">
+        <div className="overflow-x-auto">
+        <table className="min-w-[760px] w-full text-sm">
           <thead className="bg-[#F7F4F0] border-b border-[#E8DFD0]">
             <tr>
               <th className="text-left px-5 py-3.5 text-xs font-semibold text-[#7A5C3E] uppercase tracking-wider">Product</th>
@@ -99,7 +115,7 @@ export default function ProductManagement() {
                   </div>
                 </td>
                 <td className="px-4 py-3.5 hidden md:table-cell">
-                  <span className="text-xs text-[#7A5C3E] capitalize">{p.sellingMode?.replace('_', ' ') || '—'}</span>
+                  <span className="text-xs text-[#7A5C3E] capitalize">{p.sellingMode?.replace('_', ' ') || '-'}</span>
                 </td>
                 <td className="px-4 py-3.5">
                   <StatusBadge status={p.status} />
@@ -108,7 +124,7 @@ export default function ProductManagement() {
                   <span className="text-sm font-mono text-[#2C2420]">1</span>
                 </td>
                 <td className="px-4 py-3.5 text-right font-mono font-semibold text-[#4A3728] hidden sm:table-cell">
-                  {p.price ? formatPrice(p.price) : '—'}
+                  {p.price ? formatPrice(p.price) : '-'}
                 </td>
                 <td className="px-4 py-3.5">
                   <div className="flex items-center gap-1 justify-end">
@@ -146,6 +162,7 @@ export default function ProductManagement() {
             ))}
           </tbody>
         </table>
+        </div>
         {filtered.length === 0 && (
           <div className="text-center py-14 text-[#A08060]">
             <p className="font-serif text-lg">No products found.</p>
@@ -167,8 +184,8 @@ export default function ProductManagement() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               {[
-                { label: 'Starting Price (₫)', key: 'startingPrice', placeholder: auctionModal.price || '500000' },
-                { label: 'Bid Step (₫)',       key: 'bidStep',       placeholder: '50000' },
+                { label: 'Starting Price (VND)', key: 'startingPrice', placeholder: auctionModal.price || '500000' },
+                { label: 'Bid Step (VND)',       key: 'bidStep',       placeholder: '50000' },
                 { label: 'Duration (minutes)', key: 'durationMinutes', placeholder: '60' },
                 { label: 'Min Credit Score',   key: 'minCreditScore',  placeholder: '70' },
               ].map(({ label, key, placeholder }) => (
